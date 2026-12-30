@@ -4,6 +4,8 @@
 >
 > This quick reference lists common red-flag phrases by severity and provides safer alternatives.
 
+> These phrases are screening cues, not automatic defects or acceptance predictions. Assess their context and evidence; never invent citations or results when revising.
+
 ---
 
 ## 🔴 Critical Red Flags

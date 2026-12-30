@@ -31,116 +31,56 @@ where $\theta$ represents the standard deviation of returns.    % ← θ again, 
 
 ---
 
-## 🔍 AI-paper-reviewer Audit 结果
+## 🔍 审查结果（示意）
 
-### 综合评级: 🔴 **Critical**
+| 优先级 | 原文问题 | 修复方式 |
+|---|---|---|
+| 🟠 Major | Algorithm 声明阈值 θ，却使用 τ | 统一阈值符号，核验代码中实际阈值。 |
+| 🟠 Major | θ 同时表示阈值和收益标准差 | 对两个概念使用不同符号。 |
+| 待核实 | 标准差定义、Sharpe ratio 的频率与算法其他细节 | 需要实际代码、数据及作者确认。 |
 
-### 🔴 关键问题
+若符号冲突导致算法含义或结论无效，才应升级为 Critical。仅凭这一段不能断言实现存在错误。
 
-#### C1. **Algorithm 内部 θ / τ 矛盾**
-```
-\REQUIRE Price matrix $P$, threshold $\theta$    ← 声明 θ
-...
-\IF{$|C_{ij}| > \tau$}                            ← 用 τ
-```
+## ✏️ 最小修复（不改变算法或指标定义）
 
-reviewer 看到 Algorithm 立刻怀疑:"是不是 bug?或者作者抄错?"
+- 将阈值统一为 τ。
+- 将收益标准差统一为 σ。
+- 保留原始算法步骤、公式与比较条件，不擅自添加自环、改写年度化公式或改变输入数据。
 
-#### C2. **θ 在 paper 里有 2 个不同含义**
-```
-§3.1 Graph Construction:  $|\rho_{ij}| > \theta$       ← threshold
-§3.2 Evaluation:           $SR = (R_t - R_f) / \theta$  ← std dev
-```
-
-同一个符号在 paper 不同位置代表 2 个不同概念,**reviewer 一对就崩**。
-
----
-
-## ✏️ 修复方案
-
-### 决策
-- **§Graph Construction 用 τ**(标准 threshold 符号)
-- **§Evaluation 用 σ**(标准 std dev 符号)
-- **θ 完全不用**(避免歧义)
-
-### 修复后
-
-```latex
+~~~latex
 \subsection{Graph Construction}
-We construct an inter-entity graph by computing pairwise Pearson 
-correlations. An edge $(i,j) \in E$ is retained whenever 
-$|\rho_{ij}| > \tau$, where $\tau \in (0, 1)$ is the correlation 
-threshold.
+We construct an inter-entity graph by computing pairwise Pearson
+correlations. An edge $(i,j) \in E$ is retained whenever
+$|\rho_{ij}| > \tau$, where $\tau$ is the correlation threshold.
 
 \begin{algorithm}
 \caption{Graph Construction}
-\REQUIRE Price matrix $P \in \mathbb{R}^{N \times T}$, 
-         threshold $\tau \in (0, 1)$
-\ENSURE  Adjacency matrix $A \in \mathbb{R}^{N \times N}$
-
-\STATE $A \leftarrow \mathbf{0}^{N \times N}$
-\FOR{$i = 1$ to $N$}
-    \FOR{$j = i+1$ to $N$}
-        \STATE $C_{ij} \leftarrow \text{Pearson}(P_i, P_j)$
-        \IF{$|C_{ij}| > \tau$}
-            \STATE $A_{ij}, A_{ji} \leftarrow |C_{ij}|$
-        \ENDIF
-    \ENDFOR
-    \STATE $A_{ii} \leftarrow 1$
-\ENDFOR
-\RETURN $A$
+\REQUIRE Price matrix $P$, threshold $\tau$
+\STATE Compute correlation matrix $C$
+\IF{$|C_{ij}| > \tau$}
+    \STATE $A_{ij} \leftarrow |C_{ij}|$
+\ENDIF
 \end{algorithm}
 
 \subsection{Evaluation Metric}
-We report the annualized Sharpe ratio:
+We report the Sharpe ratio:
 \begin{equation}
-\mathrm{SR} = \frac{\mathbb{E}[R_t] - R_f}{\sigma}\sqrt{T_{\text{ann}}}
-\label{eq:sharpe}
+\mathrm{SR} = \frac{R_t - R_f}{\sigma}
 \end{equation}
-where $\sigma$ is the standard deviation of portfolio returns and 
-$T_{\text{ann}}$ is the annualization factor.
-```
+where $\sigma$ represents the standard deviation of returns.
+~~~
 
----
+## 需要作者额外确认
 
-## 📊 关键改动
+- 算法是否应包含对称边、自环、矩阵初始化及明确的循环范围。
+- Sharpe ratio 输入的收益频率、是否需要使用平均超额收益以及年化定义。
+- 对照实际代码验证图构造逻辑与公式。以上是待确认建议，不应自动写进论文并声称已有实现。
 
-| # | 原文 | 改后 | 理由 |
-|---|---|---|---|
-| 1 | Algorithm REQUIRE θ + IF τ | 全用 τ | 内部一致性 |
-| 2 | SR 公式用 θ | 改用 σ | std dev 标准符号 |
-| 3 | "θ represents std dev" | "σ is std dev" | 跟上面对应 |
-| 4 | `SR` 没用 `\mathrm` | `\mathrm{SR}` | upright operator |
-| 5 | Algorithm 缺 ENSURE | 加 ENSURE | 算法描述完整 |
-| 6 | `j = i to N`(冗余) | `j = i+1 to N` + self-loop 单独 | 去掉冗余迭代 |
+## 🎓 Takeaway
 
----
+先做不改变语义的符号修复；任何会改变算法行为、指标定义或事实的改动都由作者确认。
 
-## 🎓 takeaway
+## 🔗 相关 Prompt
 
-### 1. **顶会论文的符号管理是 hard requirement**
-读者读 paper 像读代码 — 同一个变量名代表不同变量 = bug。
-
-### 2. **数学符号 macro 化是好习惯**
-```latex
-\newcommand{\thresh}{\tau}
-\newcommand{\stddev}{\sigma}
-\newcommand{\corr}{\rho}
-```
-
-→ 正文用 `\thresh = 0.9`,以后想改全局符号,**只改 macro 一行**。
-
-### 3. **Algorithm 必须**
-- REQUIRE / ENSURE 完整
-- 内部变量类型明确
-- 不冗余 / 不矛盾
-
-### 4. **每个 equation 后必须 "where ..."**
-没解释的 equation 等于装饰。
-
----
-
-## 🔗 相关 prompt
-
-- 完整方法学审稿: [`prompts/05_method_polish.md`](../prompts/05_method_polish.md)
-- 数学符号一致性: [`prompts/10_math_notation_check.md`](../prompts/10_math_notation_check.md)
+- [05 · Methodology Audit](../prompts/05_method_polish.md)
+- [10 · Math Notation Check](../prompts/10_math_notation_check.md)

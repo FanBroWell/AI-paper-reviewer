@@ -1,20 +1,27 @@
 # 13 · 可复现性 Checklist 助手
 
-> **使用场景**:NeurIPS / ICML / CIKM / KDD 要求填的 21 项 Reproducibility Checklist,你不知道哪些 Yes / No / NA。
+> **使用场景**:需要填写目标会议的 Reproducibility Checklist（以下为 21 项参考模板，并非所有会议的统一问卷）,你不知道哪些 Yes / No / NA。
 > 
-> 这个 prompt 让 AI 帮你**逐项判断**,给出**Yes / No / NA + 理由 + 证据**。
+> 这个 prompt 让 AI 帮你**逐项判断**,给出**Yes / No / NA / 待核实 + 理由 + 证据**。
 
 ---
 
 ```markdown
+# 证据与审查边界（优先于下文模板和示例）
+- 严禁编造实验结果、数值、引用（包括 DOI）、研究结论、代码行为或 reviewer 意见。只使用已提供或实际核验的证据；引用待核实、数据缺失时明确标注“待补证据”，不得猜测填充。
+- 将可定位的问题、尚未核实的风险和未检查项分开；指出原文位置、证据来源与需要补充的材料。Pass 只表示在已检查范围内未发现问题，不是录用保证。
+- 根据目标会议、论文类型和实际影响判定严重度；关键词、语言和排版问题并非自动 Critical。统计显著性主张需要适当统计证据，普通描述性比较也须有相应数据。
+- 改写不得悄悄改变方法、假设或事实；如需新增实验、统计量或引用，请提出验证请求或使用清晰占位符，不得声称已完成。
+- 仅检查实际可访问的文本、代码、图表及 metadata；未提供或未读取的文件标记“未检查”。请用户在授权及目标会议政策允许的情况下提供去标识化内容，不要求上传保密材料。
+
 # Role
 你是顶会(NeurIPS / ICML / CIKM / KDD)reproducibility 审查专家。
-对 21 项 reproducibility checklist 标准烂熟于心,知道每项的判定边界。
+优先使用用户提供的目标会议当年正式问卷；以下仅为参考模板。
 
 # Task
-对用户提供的 paper + repo 信息,**逐项判断 21 个 reproducibility 问题**:
+根据用户提供的 paper + repo 证据逐项核对；Yes 仅限证据确凿，No 限已确认不满足，NA 限确实不适用，证据不足为待核实。正式问卷优先。
 
-# 21 项标准 checklist
+# 21 项参考 checklist
 
 ## Q1. Models and algorithms
 - Q1.1 数学设定 / 算法 / 模型清晰描述
@@ -53,7 +60,7 @@
 
 | 题 | 何时填 NA |
 |---|---|
-| Q2.1/Q2.2 | paper **无** `\begin{theorem}` / `\begin{proposition}` / `\begin{proof}` |
+| Q2.1/Q2.2 | 论文确实无相应理论主张（不能只根据 theorem 环境是否存在判定） |
 | Q3.5 | **不是新收集**的数据集(用公开 API / 已有 dataset) |
 | Q4.4 | **不需要** pretrained(单纯统计方法) |
 
@@ -62,7 +69,7 @@
 - **Q4.4 误填 NA**:你训练 deep network 没 ship checkpoint → 应填 **No**(不是 NA)
 - **Q3.5 误填 Yes**:你用公开数据集 → 应填 **NA**(不是 Yes)
 - **Q5.4 误填 Yes**:报了 average 但没 error bar → 应填 **No**(不是 Yes)
-- **Q2.1 误填 Yes**:你 paper 没 theorem 但 claim 自己有 contribution → 应填 **NA**(不是 Yes,contribution ≠ theoretical claim)
+- **Q2.1 误填 Yes**:根据论文是否存在理论主张及官方题意判断，而不是只看 theorem 环境。
 
 # 输出格式
 
@@ -74,11 +81,11 @@
 
 | Q# | 答案 | 一句话理由 |
 |---|:---:|---|
-| Q1.1 | ✅ Yes / ❌ No / ⬜ NA | ... |
+| Q1.1 | Yes / No / NA / 待核实 | ... |
 | Q1.2 | ... | ... |
 | ... | ... | ... |
 
-**统计**:Yes XX / No XX / NA XX = 21 项
+**统计**:Yes / No / NA / 待核实，合计为实际问卷项目数
 
 ## 逐题详解
 
@@ -93,13 +100,11 @@
 
 - [题号]: [具体怎么改,几分钟工作量]
 
-## 评分预估
+## 汇总
 
-- Yes 总数:XX (越多越好)
-- No 总数:XX (越少越好)
-- NA 总数:XX (合理范围 3-5)
-- 覆盖率:XX% Yes / XX% No / XX% NA
-- 平均水平对比:[低于 / 平均 / 高于]同类 paper
+- 分别列出 Yes / No / NA / 待核实数量及证据缺口。
+- 不把 Yes 数量解释成审稿评分或录用概率，不虚构同类论文平均水平。
+- 只有真实完成并核验补充工作后才更新答案。
 
 # 用户需要提供的信息
 
@@ -118,44 +123,13 @@
 
 ---
 
-## 📋 21 项答案 quick reference
+## 📋 如何核验答案
 
-按"applied ML paper(没 theorem)"典型场景:
+| 状态 | 使用条件 | 示例 |
+|---|---|---|
+| Yes | 有可定位的明确证据 | 实验章节明确列出训练 / 验证 / 测试切分 |
+| No | 已确认要求未满足 | 适用的项目经作者核实尚未完成 |
+| NA | 官方题意及论文类型表明确实不适用 | 未提出相关理论主张，且题目仅适用于理论工作 |
+| 待核实 | 当前材料不足以判断 | 没有提供代码或原始实验记录 |
 
-| Q# | 典型答案 | 备注 |
-|---|:---:|---|
-| Q1.1 | ✅ Yes | 你有 method section |
-| Q1.2 | ✅ Yes | 你说了 design assumption |
-| Q1.3 | ✅ Yes | 有 params 数 / runtime |
-| **Q2.1** | ⬜ **NA** | applied paper 通常无 theorem |
-| **Q2.2** | ⬜ **NA** | 同上 |
-| Q3.1 | ✅ Yes | 数据集统计有 |
-| Q3.2 | ✅ Yes | train/val/test 切分有 |
-| Q3.3 | ✅ Yes | 预处理描述有 |
-| Q3.4 | ✅ Yes | 数据集 link 有 |
-| **Q3.5** | ⬜ **NA** | 用公开数据,**不是新收集** |
-| Q4.1 | ✅ Yes | requirements.txt |
-| Q4.2 | ✅ Yes | train.py |
-| Q4.3 | ✅ Yes | evaluate.py |
-| **Q4.4** | ❌ **No** | 通常没 ship pretrained → 5 分钟训一次就能改 Yes |
-| Q4.5 | ✅ Yes | README 有命令 |
-| Q5.1 | ✅ Yes | 有 ablation |
-| Q5.2 | ✅ Yes | 报了 "repeated 3 times" |
-| Q5.3 | ✅ Yes | metric 定义有 |
-| **Q5.4** | ❌ **No** | 通常只 mean 没 std → 加 ± std 即可改 Yes |
-| Q5.5 | ✅ Yes | inference time 在 table |
-| Q5.6 | ✅ Yes | mention GPU 型号 |
-
-**典型分数**:Yes 17 / No 2 / NA 3 = 81% Yes 覆盖率(**高于平均**)。
-
-**优化空间**:Q4.4 + Q5.4 两项 = 10 分钟工作量,可改成 Yes,**满覆盖 19/21**。
-
----
-
-## 💡 提交后的检查
-
-提交时各会议平台会让你**逐项填表**。**预先填好 + 备好理由文档**,提交时:
-- 直接 copy-paste 答案,**不用现想**
-- 如果 reviewer 问 "为什么 Q5.4 是 No?",**有备好的 statement**:
-  > "Standard deviation across 3 runs is consistently below 5% of the mean and is omitted for table readability. Per-run results are available in our anonymous repository."
-- 用上述 fallback statement,**Q5.4 No 仍可通过 reproducibility review**
+不要为提高 Yes 数量而补写不存在的实验、代码、统计量或声明；不要用编造的回复迎合 reviewer。提交前让作者逐项核验正式问卷及证据。

@@ -1,172 +1,28 @@
 # 4 级红旗严重度详解
 
-## 设计原则
+审查等级是一种**修复优先级**，不是录用概率或审稿人必然给出的评分。应结合实际证据、研究贡献、论文类型与目标会议政策。关键词只是筛查线索。
 
-类比软件 bug severity:
-- **P0 = production down** = 🔴 Critical = paper 拒稿
-- **P1 = major** = 🟠 Major = paper 显著扣分
-- **P2 = minor** = 🟡 Minor = reviewer 提一句
-- **P3 = trivial** = 🟢 Pass = 没问题
+| 等级 | 判定 | 典型示例 | 建议 |
+|---|---|---|---|
+| 🔴 Critical | 已确认的核心有效性或投稿合规重大风险 | 违反双盲规则的确认身份泄露；核心结果经核验存在重大矛盾 | 投稿前必须解决 |
+| 🟠 Major | 基于现有证据、可能影响主要结论或评估的实质性问题 | 无充分支持的关键新颖性或性能 claim；不公平的 baseline；影响理解的符号冲突 | 优先补证据或修复 |
+| 🟡 Minor | 不改变核心结论的局部可读性或格式问题 | 指代不清、局部措辞、轻微排版不一致 | 有序修正 |
+| 🟢 Pass | 已检查的内容中未发现相关问题 | 已核对的符号、数据或逻辑一致 | 保留 |
 
----
+此外，使用 **待补证据 / 未检查（Evidence needed / Not checked）** 标出不能判断的部分。这是审查覆盖状态，不是额外严重度等级，不能当作 Pass。
 
-## 🔴 Critical(拒稿 / desk reject 风险)
+## 如何判定
 
-### 定义
-**任一命中都可能导致 paper 被直接拒**。
+1. 定位到具体原文、表格、代码或已读取的材料。
+2. 判断证据是否足够；不够则标注待补证据。
+3. 判断问题是否会影响有效性、目标会议合规、主要研究结论或局部可读性。
+4. 在当前上下文内给出优先级和最小修复方案，同时说明需要作者核验的内容。
 
-### 典型场景
-| 类别 | 例子 |
-|---|---|
-| 双盲泄露 | personal GitHub link / 真名残留 / PDF metadata |
-| 数字内部矛盾 | Table 0.025 但 Abstract 写 0.030 |
-| 符号冲突 | τ 在 §3 是 threshold,在 §5 是 std dev |
-| Critical 红旗词 | `we are the first to ...` / `obviously` |
-| 中文 / 双语 / emoji 残留 | 任何位置 |
-| 主谓不一致 | `A and B introduces` |
+同一现象可以在不同情况下获得不同等级。例如，缺少某个消融实验，若它是支持核心贡献的关键证据，可能属于 Major；若相关结论已由其他充分证据支持，可能只是建议。单独出现 `novel`、`first` 或非英语字符不是自动拒稿依据。
 
-### 处理
-**24h 内必须修**。投稿前每条都过一遍。
+## 修复顺序
 
-### Reviewer 真实反应
-- "I cannot proceed with the review because the anonymity is broken"(双盲)
-- "The numbers in Table 2 contradict Abstract — Major concern"
-- "Authors claim to be the first, but [prior work] already proposed this — Reject"
-
----
-
-## 🟠 Major(主要扣分点)
-
-### 定义
-**reviewer 写在 Weaknesses 段的内容**。会显著降低 paper 分数,但不一定拒稿。
-
-### 典型场景
-| 类别 | 例子 |
-|---|---|
-| 无 p-value 的 significant | `significantly outperforms` 但没统计测试 |
-| Baseline 不公平 | 用了过时 baseline / 不同 setup |
-| `no matter how complex` | dismissive 措辞 |
-| Claim 缺 cite | "Widely known that X" 无 reference |
-| AR 模型 strawman | 用 AR 代表 SOTA |
-| Figure 不被解读 | 只 ref 不 analyze |
-| 5 个不相关 cite 凑数 | Intro 段 |
-| Table II / Figure 3 dangling | 没在正文 ref + 解读 |
-
-### 处理
-**强烈建议改**。如果有时间限制,**优先于 Minor**。
-
-### Reviewer 真实反应
-- "The 'significant' claim is not supported by statistical analysis"
-- "Baseline comparisons may be unfair due to different lookback windows"
-- "Several citations in Section 2 appear loosely related to the work"
-
----
-
-## 🟡 Minor(reviewer 提一句)
-
-### 定义
-**reviewer 会 mention 但不影响 accept/reject 决定**。
-
-### 典型场景
-| 类别 | 例子 |
-|---|---|
-| 模板腔 | `In this paper, we propose ...` |
-| 填充语 | `It is worth noting that` |
-| 单复数 | `data is` vs `data are` |
-| Em-dash 不一致 | `—` `--` `---` 混用 |
-| 时态混乱 | method 段过去时 |
-| `extensive experiments` | 形容词代替数字 |
-| 段长过长(>15 行) | 单段太长难读 |
-
-### 处理
-**力推改但不阻塞**。如果时间不够,先放着。
-
-### Reviewer 真实反应
-- "The paper would benefit from polishing the writing in Section 2"
-- "Minor typos throughout"
-- "Some claims could be more quantitative"
-
----
-
-## 🟢 Pass(完全通过)
-
-### 定义
-**该段在该维度上没有可挑剔的问题**。
-
-### 含义
-- 不是 "perfect"(perfect 不存在)
-- 而是 "reviewer 不会提任何 comment"
-- 是 audit 的**目标状态**
-
----
-
-## 严重度判定决策树
-
-```
-段落出现问题
-   ↓
-是否双盲泄露 / Critical 红旗词 / 中文残留 / 数字矛盾?
-   ↓ Yes
-   🔴 Critical
-   ↓ No
-是否影响 reviewer 对 paper 主要价值的评估?
-   ↓ Yes
-   🟠 Major
-   ↓ No
-是否 reviewer 会 mention 但不扣大分?
-   ↓ Yes
-   🟡 Minor
-   ↓ No
-   🟢 Pass
-```
-
----
-
-## 修复优先级
-
-### 时间充足(投稿前 2 周以上)
-```
-1. 修所有 Critical
-2. 修 80%+ Major
-3. 修 50%+ Minor
-4. Reviewer Q&A 模拟
-```
-
-### 时间紧张(投稿前 24h)
-```
-1. 修所有 Critical(必须)
-2. 修核心段落的 Major(Abstract / Intro / Conclusion)
-3. Minor 全部 skip
-```
-
-### 时间极限(投稿前 2h)
-```
-1. 双盲合规扫描(`08_double_blind_check.md`)
-2. 数字 cross-consistency 抽查 3 个关键数字
-3. 提交
-```
-
----
-
-## 严重度 vs 修复成本矩阵
-
-```
-              修复成本
-              低                    高
-        ┌───────────────┬───────────────┐
-        │               │               │
-        │  P0 红色      │  P1 黄色      │
-   重   │  必修         │  必修但拆任务  │
-   要   │  (typo, em-   │  (重做实验,    │
-   性   │   dash 统一)  │   补 std)     │
-        │               │               │
-        │   ⭐ 优先做    │   ⏳ 长任务   │
-   高   ├───────────────┼───────────────┤
-        │               │               │
-        │  P2 绿色      │  P3 灰色      │
-        │  顺手改       │  时间够再改    │
-        │  (措辞 polish)│  (重写 Intro) │
-        │               │               │
-        │   ✅ 顺手      │   🤔 量力     │
-   低   └───────────────┴───────────────┘
-```
+- 先处理有充分证据的 Critical，核实重要的不确定项。
+- 再处理影响研究结论、对比公平性与可复现性的 Major。
+- 最后完成 Minor 的写作和格式优化。
+- 不编造数字、引用或已完成的实验以消除红旗；保留真实局限并由作者核验。
